@@ -24,7 +24,7 @@ def abundance(
     eSII6730,
     save_abundance,
     *,
-    extinction_law=None,
+    extinction_law='F99',
     calibrator=None,
     r=None,
     HIIREGID=None,
