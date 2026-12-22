@@ -38,6 +38,7 @@ def fit_final(
     eSII6730=None,
     calibrator=None,
     criterion=None,
+    extinction_law='F99',
     analysis='full',
     n_boot=200,
     min_distance_to_edge=0.1,
@@ -144,9 +145,9 @@ def fit_final(
         or None if the fit cannot be performed.
     """
     
-    if calibrator in [14]:
+    if calibrator in [18]:
         abund, eabund = 'NH', 'eNH'
-    elif calibrator in [15, 16]:
+    elif calibrator in [19, 20]:
         abund, eabund = 'NO', 'eNO'
     else:
         abund, eabund = 'OH', 'eOH'
@@ -253,6 +254,7 @@ def fit_final(
             SII6730,
             eSII6730,
             save_abundance,
+            extinction_law=extinction_law,
             calibrator=None,
             r=None,
             HIIREGID=HIIREGID,
@@ -342,6 +344,7 @@ def fit_final(
             SII6730,
             eSII6730,
             save_abundance,
+            extinction_law=extinction_law,
             calibrator=None,
             HIIREGID=HIIREGID,
             EWHa=EWHa,
@@ -430,6 +433,7 @@ def fit_final(
         SII6730,
         eSII6730,
         save_abundance,
+        extinction_law=extinction_law,
         calibrator=calibrator,
         HIIREGID=HIIREGID,
         EWHa=EWHa,
