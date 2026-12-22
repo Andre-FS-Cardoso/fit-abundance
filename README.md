@@ -41,6 +41,10 @@ The following strong-line calibrators are implemented:
 - **PM11** — Pilyugin and Mattsson (2011)
 - **PG16_R** — Pilyugin and Grebel (2016)
 - **PG16_S** — Pilyugin and Grebel (2016)
+- **ROR2** — Rosales-Ortega et al. (2026)
+- **RON2** — Rosales-Ortega et al. (2026)
+- **ROO3N2** — Rosales-Ortega et al. (2026)
+- **RON2O2** — Rosales-Ortega et al. (2026)
 - **NH_PG16_R** — Pilyugin and Grebel (2016)
 - **NO_PG16_R** — Pilyugin and Grebel (2016)
 - **NO_F22** — Florido et al. (2022)
@@ -55,6 +59,14 @@ The following strong-line calibrators are implemented:
 - **KE6A** : Kewley et al. (2001) with EW(Hα) ≥ 6 Å
 - **CF11** : Cid Fernandes et al. (2011)
 - **EP20** : Espinosa-Ponce et al. (2020)
+
+---
+
+## Implemented extinction law
+
+- **F99** : Fitzpatrick (1999) and Cavichia et al. (2010)
+- **C89** : Cardelli et al. (1989)
+- **F99** : Calzetti et al. (2000)
 
 ---
 
