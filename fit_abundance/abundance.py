@@ -185,6 +185,9 @@ def abundance(
         Rv = 4.05
         k = np.where(x < 0.63, 2.659*(-2.156 + 1.509/x - 0.198/x**2 + 0.011/x**3) + Rv, 2.659*(-1.857 + 1.040/x) + Rv)
         return k
+
+    if extinction_law is None:
+        extinction_law = "F99"
         
     if extinction_law == "F99":
         extinction = extinction_F99
