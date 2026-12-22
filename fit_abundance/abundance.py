@@ -208,16 +208,6 @@ def abundance(
     av_NII6583  = extinction(6583.41e-4)
     av_SII6716  = extinction(6716.39e-4)
     av_SII6730  = extinction(6730.74e-4)
-    
-    print(av_Hb4861)
-    print(av_Ha6562)
-    print(av_OII3727)
-    print(av_OIII4958)
-    print(av_OIII5006)
-    print(av_NII6548)
-    print(av_NII6583)
-    print(av_SII6716)
-    print(av_SII6730)
 
     # --- Color excess (Cavichia 2008)
     def f_excess(Ha, Hb):
