@@ -24,6 +24,7 @@ def abundance(
     eSII6730,
     save_abundance,
     *,
+    extinction_law=None,
     calibrator=None,
     r=None,
     HIIREGID=None,
@@ -54,12 +55,16 @@ def abundance(
         11 : PM11 - NS          Pilyugin and Mattsson 2011
         12 : PG16 - R           Pilyugin and Grebel 2016
         13 : PG16 - S           Pilyugin and Grebel 2016
+        14 : ROR2               Rosales-Ortega et al. 2026
+        15 : RON2               Rosales-Ortega et al. 2026
+        16 : ROO3N2             Rosales-Ortega et al. 2026
+        17 : RON2O2             Rosales-Ortega et al. 2026
     
       Nitrogen abundance:
     
-        14 : NH_PG16 - R        Pilyugin and Grebel 2016
-        15 : NO_PG16 - R        Pilyugin and Grebel 2016
-        16 : NO_F22  - N2O2     Florido et al. 2022
+        18 : NH_PG16 - R        Pilyugin and Grebel 2016
+        19 : NO_PG16 - R        Pilyugin and Grebel 2016
+        20 : NO_F22  - N2O2     Florido et al. 2022
 
     Parameters
     ----------
@@ -155,21 +160,61 @@ def abundance(
         sigma[~valid] = np.nan
 
         return sigma
-
-    # --- Extinction factor (Cavichia et al. 2010)
-    def extinction(x):
+        
+        
+    ## ============================================================================================================================================================================ ##
+    # --- Extinction factor 
+    ## ============================================================================================================================================================================ ##
+    
+    # Fitzpatrick (1999) and Cavichia et al. 2010
+    def extinction_F99(x):
         return (0.00001 + 0.22707/x + 1.95243/x**2 - 2.67596/x**3 +
                 2.6507/x**4 - 1.26812/x**5 + 0.27549/x**6 - 0.02212/x**7)
     
-    av_Hb4861 = extinction(4861.32e-4)
-    av_Ha6562 = extinction(6562.68e-4)
-    av_OII3727 = extinction(3727.40e-4)
+    # Cardelli et al. (1989)
+    def extinction_C89(x):
+        X = 1/x
+        Rv = 3.1
+        y = X - 1.82
+        a = 1 + 0.17699*y - 0.50447*y**2 - 0.02427*y**3 + 0.72085*y**4 + 0.01979*y**5 - 0.77530*y**6 + 0.32999*y**7
+        b = 1.41338*y + 2.28305*y**2 + 1.07233*y**3 - 5.38434*y**4 - 0.62251*y**5 + 5.30260*y**6 - 2.09002*y**7
+        return Rv*a + b
+    
+    # Calzetti et al. (2000)
+    def extinction_C00(x):
+        Rv = 4.05
+        k = np.where(x < 0.63, 2.659*(-2.156 + 1.509/x - 0.198/x**2 + 0.011/x**3) + Rv, 2.659*(-1.857 + 1.040/x) + Rv)
+        return k
+        
+    if extinction_law == "F99":
+        extinction = extinction_F99
+    elif extinction_law == "C89":
+        extinction = extinction_C89
+    elif extinction_law == "C00":
+        extinction = extinction_C00
+    else:
+        raise ValueError("Invalid extinction law. Use F99, C89 or C00.")
+    
+    
+    av_Hb4861   = extinction(4861.32e-4)
+    av_Ha6562   = extinction(6562.68e-4)
+    av_OII3727  = extinction(3727.40e-4)
     av_OIII4958 = extinction(4958.91e-4)
     av_OIII5006 = extinction(5006.84e-4)
-    av_NII6548 = extinction(6548.08e-4)
-    av_NII6583 = extinction(6583.41e-4)
-    av_SII6716 = extinction(6716.39e-4)
-    av_SII6730 = extinction(6730.74e-4)
+    av_NII6548  = extinction(6548.08e-4)
+    av_NII6583  = extinction(6583.41e-4)
+    av_SII6716  = extinction(6716.39e-4)
+    av_SII6730  = extinction(6730.74e-4)
+    
+    print(av_Hb4861)
+    print(av_Ha6562)
+    print(av_OII3727)
+    print(av_OIII4958)
+    print(av_OIII5006)
+    print(av_NII6548)
+    print(av_NII6583)
+    print(av_SII6716)
+    print(av_SII6730)
 
     # --- Color excess (Cavichia 2008)
     def f_excess(Ha, Hb):
@@ -204,6 +249,7 @@ def abundance(
     
     SII6730_cor = f_flux(SII6730, Hb4861, excess, av_SII6730)
     eSII6730_cor= propagate_error(lambda fl, fhb, ex: f_flux(fl, fhb, ex, av_SII6730), [SII6730, Hb4861, excess], [eSII6730, eHb4861, e_excess])
+    
 
     ## ============================================================================================================================================================================ ##
     # --- Index
@@ -260,7 +306,7 @@ def abundance(
     
     # R23 index (Pilyugin and Mattsson 2011)
     R23 = np.log10(R3_total + R2_total)
-    eR23 = np.sqrt(sigma_R3_total**2 + sigma_R2_total**2) / (R23 * np.log(10))
+    eR23 = np.sqrt(sigma_R3_total**2 + sigma_R2_total**2) / ((R3_total + R2_total) * np.log(10))
     
     ## ============================================================================================================================================================================ ##
     # --- Calibrators
@@ -481,6 +527,38 @@ def abundance(
         
         return OH, eOH
     PG16_S, ePG16_S = f_PG16_S(R3, S2, N2, eR3, eS2, eN2)
+    
+    ## --------------------------------------------------------------------------- ##
+    ##  Rosales-Ortega calibrator for low metallicity (Rosales-Ortega et al. 2026)
+    ## --------------------------------------------------------------------------- ##
+    
+    # R2 index
+    def f_RO_R2(x):
+        return 7.87 + 0.89*x + 0.30*x**2 + 0.37*x**3
+    mask = (R2 >= -0.90) & (R2 <= 0.69)
+    ROR2 = np.where(mask, f_RO_R2(R2), np.nan)
+    eROR2 = np.where(mask, propagate_error(f_RO_R2, [R2], [eR2]), np.nan)
+    
+    # N2 index
+    def f_RO_N2(x):
+        return 9.12 + 1.49*x + 0.85*x**2 + 0.22*x**3
+    mask = (N2_index >= -2.66) & (N2_index <= -0.22)
+    RON2 = np.where(mask, f_RO_N2(N2_index), np.nan)
+    eRON2 = np.where(mask, propagate_error(f_RO_N2, [N2_index], [eN2_index]), np.nan)
+    
+    # O3N2 index
+    def f_RO_O3N2(x):
+        return 8.56 - 0.21*x + 0.02*x**2 - 0.02*x**3
+    mask = (O3N2_index >= -0.80) & (O3N2_index <= 3.26)
+    ROO3N2 = np.where(mask, f_RO_O3N2(O3N2_index), np.nan)
+    eROO3N2 = np.where(mask, propagate_error(f_RO_O3N2, [O3N2_index], [eO3N2_index]), np.nan)
+    
+    # N2O2 index
+    def f_RO_N2O2(x):
+        return 8.61 + 0.38*x + 0.18*x**2 + 0.20*x**3
+    mask = (N2O2 >= -1.87) & (N2O2 <= 0.35)
+    RON2O2 = np.where(mask, f_RO_N2O2(N2O2), np.nan)
+    eRON2O2 = np.where(mask, propagate_error(f_RO_N2O2, [N2O2], [eN2O2]), np.nan)
 
     ## ----------------------------------------------------------------- ##
     
@@ -573,21 +651,25 @@ def abundance(
     # Mask for each calibrator
     calibrator_masks = {
         1:  rHb4861 & rHa6562 & rOIII5006 & rNII6583,
-        2:  rHa6562 & rNII6583,
-        3:  rHa6562 & rNII6583,
+        2:  rHb4861 & rHa6562 & rNII6583,
+        3:  rHb4861 & rHa6562 & rNII6583,
         4:  rHb4861 & rHa6562 & rOIII5006 & rNII6583,
-        5:  rHa6562 & rNII6583,
-        6:  rHa6562 & rNII6583 & rSII6716 & rSII6730,
-        7:  rOII3727 & rOIII4958 & rOIII5006,
-        8:  rNII6583 & rOII3727,
-        9:  rOII3727 & rOIII4958 & rOIII5006 & rNII6548 & rNII6583 & rSII6716 & rSII6730,
-        10: rOII3727 & rOIII4958 & rOIII5006 & rNII6548 & rNII6583 & rSII6716 & rSII6730,
-        11: rOIII4958 & rOIII5006 & rNII6548 & rNII6583 & rSII6716 & rSII6730,
-        12: rOII3727 & rOIII4958 & rOIII5006 & rNII6548 & rNII6583,
-        13: rOIII4958 & rOIII5006 & rNII6548 & rNII6583 & rSII6716 & rSII6730,
-        14: rOII3727 & rOIII4958 & rOIII5006 & rNII6548 & rNII6583,
-        15: rOII3727 & rNII6548 & rNII6583,
-        16: rOII3727 & rNII6583,
+        5:  rHb4861 & rHa6562 & rNII6583,
+        6:  rHb4861 & rHa6562 & rNII6583 & rSII6716 & rSII6730,
+        7:  rHb4861 & rOII3727 & rOIII4958 & rOIII5006,
+        8:  rHb4861 & rNII6583 & rOII3727,
+        9:  rHb4861 & rOII3727 & rOIII4958 & rOIII5006 & rNII6548 & rNII6583 & rSII6716 & rSII6730,
+        10: rHb4861 & rOII3727 & rOIII4958 & rOIII5006 & rNII6548 & rNII6583 & rSII6716 & rSII6730,
+        11: rHb4861 & rOIII4958 & rOIII5006 & rNII6548 & rNII6583 & rSII6716 & rSII6730,
+        12: rHb4861 & rOII3727 & rOIII4958 & rOIII5006 & rNII6548 & rNII6583,
+        13: rHb4861 & rOIII4958 & rOIII5006 & rNII6548 & rNII6583 & rSII6716 & rSII6730,
+        14: rHb4861 & rOII3727,
+        15: rHb4861 & rHa6562 & rNII6583,
+        16: rHb4861 & rHa6562 & rOIII5006 & rNII6583,
+        17: rHb4861 & rNII6583 & rOII3727,
+        18: rHb4861 & rOII3727 & rOIII4958 & rOIII5006 & rNII6548 & rNII6583,
+        19: rHb4861 & rOII3727 & rNII6548 & rNII6583,
+        20: rHb4861 & rOII3727 & rNII6583,
     }
     
     # Abundances ans errors from each calibrator
@@ -605,14 +687,18 @@ def abundance(
         11: (PM11,          ePM11),
         12: (PG16_R,        ePG16_R),
         13: (PG16_S,        ePG16_S),
-        14: (NH_PG16_R,     eNH_PG16_R),
-        15: (NO_PG16_R,     eNO_PG16_R),
-        16: (NO_F22,        eNO_F22),
+        14: (ROR2,          eROR2),
+        15: (RON2,          eRON2),
+        16: (ROO3N2,        eROO3N2),
+        17: (RON2O2,        eRON2O2),
+        18: (NH_PG16_R,     eNH_PG16_R),
+        19: (NO_PG16_R,     eNO_PG16_R),
+        20: (NO_F22,        eNO_F22),
     }
 
 
     if calibrator is not None and calibrator not in calibrator_masks:
-        raise ValueError("Invalid calibrator. Use 1=PP04_O3N2, 2=PP04_N2, 3=PP04_N2_poly, 4=M13_O3N2, 5=M13_N2, 6=D16, 7=T04, 8=KD02, 9=P10_ONS, 10=P10_ON, 11=PM11, 12=PG16_R, 13=PG16_S, 14=NH_PG16_R, 15=NO_PG16_R or 16=NO_F22.")
+        raise ValueError("Invalid calibrator. Use 1=PP04_O3N2, 2=PP04_N2, 3=PP04_N2_poly, 4=M13_O3N2, 5=M13_N2, 6=D16, 7=T04, 8=KD02, 9=P10_ONS, 10=P10_ON, 11=PM11, 12=PG16_R, 13=PG16_S, 14=ROR2, 15=RON2, 16=ROO3N2, 17=RON2O2, 18=NH_PG16_R, 19=NO_PG16_R or 20=NO_F22.")
         
     # Apply the own mask from each calibrator
     masked_results = {}
@@ -683,12 +769,20 @@ def abundance(
         'eOH_PG16_R': masked_results[12][1],
         'OH_PG16_S': masked_results[13][0],
         'eOH_PG16_S': masked_results[13][1],
-        'NH_PG16_R': masked_results[14][0],
-        'eNH_PG16_R': masked_results[14][1],
-        'NO_PG16_R': masked_results[15][0],
-        'eNO_PG16_R': masked_results[15][1],
-        'NO_F22': masked_results[16][0],
-        'eNO_F22': masked_results[16][1],
+        'OH_ROR2': masked_results[14][0],
+        'eOH_ROR2': masked_results[14][1],
+        'OH_RON2': masked_results[15][0],
+        'eOH_RON2': masked_results[15][1],
+        'OH_ROO3N2': masked_results[16][0],
+        'eOH_ROO3N2': masked_results[16][1],
+        'OH_RON2O2': masked_results[17][0],
+        'eOH_RON2O2': masked_results[17][1],
+        'NH_PG16_R': masked_results[18][0],
+        'eNH_PG16_R': masked_results[18][1],
+        'NO_PG16_R': masked_results[19][0],
+        'eNO_PG16_R': masked_results[19][1],
+        'NO_F22': masked_results[20][0],
+        'eNO_F22': masked_results[20][1],
     })
     
     # --- Save the corrected flux and abundances in a table
