@@ -149,13 +149,13 @@ def points(
     yerr = np.array(OH_err[mask])
     
     # --- Save output table in CSV (optional)
-    if calibrator == 14:
+    if calibrator == 18:
         results = pd.DataFrame({
             'r': x,
             'NH': y,
             'eNH': yerr
         })
-    elif calibrator in [15, 16]:
+    elif calibrator in [19, 20]:
         results = pd.DataFrame({
             'r': x,
             'NO': y,
@@ -220,13 +220,13 @@ def points(
         calib_dict = CALIBRATORS
 
         if calibrator not in calib_dict:
-            raise ValueError("Invalid calibrator. Use 1=PP04_O3N2, 2=PP04_N2, 3=PP04_N2_poly, 4=M13_O3N2, 5=M13_N2, 6=D16, 7=T04, 8=KD02, 9=P10_ONS, 10=P10_ON, 11=PM11, 12=PG16_R, 13=PG16_S, 14=NH_PG16_R, 15=NO_PG16_R or 16=NO_F22.")
+            raise ValueError("Invalid calibrator. Use 1=PP04_O3N2, 2=PP04_N2, 3=PP04_N2_poly, 4=M13_O3N2, 5=M13_N2, 6=D16, 7=T04, 8=KD02, 9=P10_ONS, 10=P10_ON, 11=PM11, 12=PG16_R, 13=PG16_S, 14=ROR2, 15=RON2, 16=ROO3N2, 17=RON2O2, 18=NH_PG16_R, 19=NO_PG16_R or 20=NO_F22.")
 
         calib = CALIBRATORS[calibrator]
 
         os.makedirs("calibrators", exist_ok=True)
         
-        if calibrator in [14, 15, 16]:
+        if calibrator in [18, 19, 20]:
             filepath = os.path.join("calibrators", f"{name}_{calib}_{criterion}.csv")
         else:
             filepath = os.path.join("calibrators", f"{name}_OH_{calib}_{criterion}.csv")
