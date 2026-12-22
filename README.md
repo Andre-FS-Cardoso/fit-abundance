@@ -66,7 +66,7 @@ The following strong-line calibrators are implemented:
 
 - **F99** : Fitzpatrick (1999) and Cavichia et al. (2010)
 - **C89** : Cardelli et al. (1989)
-- **F99** : Calzetti et al. (2000)
+- **C00** : Calzetti et al. (2000)
 
 ---
 
