@@ -95,13 +95,21 @@ def plot_model(
     elif calibrator == 13:
         calib = 'PG16_S'
     elif calibrator == 14:
-        calib = 'NH_PG16_R'
+        calib = 'ROR2'
     elif calibrator == 15:
-        calib = 'NO_PG16_R'
+        calib = 'RON2'
     elif calibrator == 16:
+        calib = 'ROO3N2'
+    elif calibrator == 17:
+        calib = 'RON2O2'
+    elif calibrator == 18:
+        calib = 'NH_PG16_R'
+    elif calibrator == 19:
+        calib = 'NO_PG16_R'
+    elif calibrator == 20:
         calib = 'NO_F22'
     else:
-        raise ValueError("Invalid calibrator. Use 1=PP04_O3N2, 2=PP04_N2, 3=PP04_N2_poly, 4=M13_O3N2, 5=M13_N2, 6=D16, 7=T04, 8=KD02, 9=P10_ONS, 10=P10_ON, 11=PM11, 12=PG16_R, 13=PG16_S, 14=NH_PG16_R, 15=NO_PG16_R or 16=NO_F22.")
+        raise ValueError("Invalid calibrator. Use 1=PP04_O3N2, 2=PP04_N2, 3=PP04_N2_poly, 4=M13_O3N2, 5=M13_N2, 6=D16, 7=T04, 8=KD02, 9=P10_ONS, 10=P10_ON, 11=PM11, 12=PG16_R, 13=PG16_S, 14=ROR2, 15=RON2, 16=ROO3N2, 17=RON2O2, 18=NH_PG16_R, 19=NO_PG16_R or 20=NO_F22.")
     
     x = results_dict['x']
     y = results_dict['y']
@@ -192,8 +200,8 @@ def plot_model(
         y_smooth_combinado = results_dict['predict_combined_func'](p_smooth)
         
         # Plot of model Akaike weighted average
-        ax.plot(p_smooth, y_smooth_combinado, color='darkorange', linewidth=2.5, linestyle=':', zorder=3, label='Akaike Averaged')
-        ax.text(0.8,0.92,str(profile),fontsize=18,transform=ax.transAxes)
+        ax.plot(p_smooth, y_smooth_combinado, color='darkorange', linewidth=2.5, linestyle='-', zorder=3, label='Akaike Averaged')
+        #ax.text(0.8,0.92,str(profile),fontsize=18,transform=ax.transAxes)
         
         ax.axvline(h1_2, color='gray', linestyle='--', alpha=0.7, zorder=2)
         ax.axvline(h1_3, color='gray', linestyle=':', alpha=0.7, zorder=2)
@@ -239,11 +247,11 @@ def plot_model(
             rect2 = plt.Rectangle((interval00, ymin), (interval11-interval00), ymax-ymin, facecolor="azure", zorder=0.5)
             ax.add_patch(rect2)
             
-    ax.text(0.05,0.92,str(name_to_plot)+' - '+str(calib)+' - '+str(criterion),fontsize=18,transform=ax.transAxes)
+    #ax.text(0.05,0.92,str(name_to_plot)+' - '+str(calib)+' - '+str(criterion),fontsize=18,transform=ax.transAxes)
     ax.set_xlabel("$r$/r$_e$", size=18)
-    if calibrator in [14]:
+    if calibrator in [18]:
         ax.set_ylabel("12+log(N/H)", size=18)
-    elif calibrator in [15, 16]:
+    elif calibrator in [19, 20]:
         ax.set_ylabel("log(N/O)", size=18)
     else:
         ax.set_ylabel("12+log(O/H)", size=18)
@@ -281,7 +289,7 @@ def plot_model(
         'b_2': b_2,
         'eb_2': eb_2,
         'a1_2': a1_2,
-        'ea_2': ea1_2,
+        'ea1_2': ea1_2,
         'h1_2': h1_2,
         'eh1_2': eh1_2,
         'a2_2': a2_2,
@@ -289,7 +297,7 @@ def plot_model(
         'b_3': b_3,
         'eb_3': eb_3,
         'a1_3': a1_3,
-        'ea_3': ea1_3,
+        'ea1_3': ea1_3,
         'h1_3': h1_3,
         'eh1_3': eh1_3,
         'a2_3': a2_3,
