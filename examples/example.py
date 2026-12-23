@@ -3,19 +3,21 @@ import pandas as pd
 
 ###############################################################################
 
-galaxy_data = pd.read_csv("data_NGC0309.csv")
+name = 'NGC0309'
 
-name = galaxy_data["galaxy"].iloc[0]
-ra0 = galaxy_data["ra0"].iloc[0]
-dec0 = galaxy_data["dec0"].iloc[0]
-pa = galaxy_data["pa"].iloc[0]
-ba = galaxy_data["ba"].iloc[0]
-re = galaxy_data["re"].iloc[0]
-d = galaxy_data["dist"].iloc[0]
+galaxy_data = pd.read_csv("data_galaxies.csv")
+galaxy = galaxy_data.loc[galaxy_data['galaxy'] == name].iloc[0]
+
+ra0 = galaxy['ra0']
+dec0 = galaxy['dec0']
+pa = galaxy['pa']
+ba = galaxy['ba']
+re = galaxy['re']
+d = galaxy['dist']
 
 ###############################################################################
 
-flux = pd.read_csv("HII.NGC0309.flux_elines.csv")
+flux = pd.read_csv(f"HII.{name}.flux_elines.csv")
 
 ra = flux["RA"]
 dec = flux["DEC"]
@@ -62,7 +64,7 @@ results = fit_final(
         calibrator=calibrator,
         criterion=criterion,
         n_boot=2000,
-        #plot_mode = 'averaged',
+        plot_mode = 'averaged',
         show_graph_bpt=True,
         save_abundance=True,
         save_oh_criteria=True,
