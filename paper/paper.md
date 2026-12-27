@@ -1,4 +1,3 @@
-```markdown
 ---
 title: 'Fit-abundace: A Python package for fit chemical abundance gradients'
 tags:
@@ -7,10 +6,10 @@ tags:
   - abundance gradients
   - spiral galaxies
 authors:
-  - name: André Felie de Siqueira Cardoso
+  - name: André Felipe de Siqueira Cardoso
     orcid: 0000-0003-1097-3247
     equal-contrib: true
-    affiliation: "1" # (Multiple affiliations must be quoted)
+    affiliation: 1 # (Multiple affiliations must be quoted)
   - name: Author Oscar Cavichia
     orcid: 0000-0002-7103-8036
     equal-contrib: true # (This is how you can denote equal contributions between multiple authors)
@@ -18,105 +17,56 @@ authors:
 affiliations:
  - name: PPGCosmo, Núcleo Cosmo - Ufes, CCE, Universidade Federal do Espírito Santo, Av. Fernando Ferrari, 540, 29075-910 Vitória, ES, Brazil
    index: 1
-   ror: 00hx57361
+   # ror: 00hx57361
  - name: Instituto de Física e Química, Universidade Federal de Itajubá, Av. BPS, 1303, 37500-903 Itajubá-MG, Brazil
    index: 2
 date: 28 September 2026
 bibliography: paper.bib
-
-# Optional fields for papers that are part of a joint submission.
-# For example, submitting to a AAS journal too, see this blog post:
-# https://blog.joss.theoj.org/2018/12/a-new-collaboration-with-aas-publishing
-#
-# If you are not making a joint submission you should remove these lines.
-#
-aas-doi: 10.3847/xxxxx <- update this with the DOI from AAS once you know it.
-aas-journal: Astrophysical Journal <- The name of the AAS journal.
 ---
 
 # Summary
 
-O pacote `fit_abundance` é uma ferramenta desenvolvida para calcular abundâncias químicas e para fazer os ajustes dos gradientes radias em galáxias utilizando dados de espectroscopia de regiões HII (regiões de formação estelar). Para realizar essas análises, diversas etapas são necessárias, como a conversão das posições observadas em distâncias físicas galactrocêntricas, correção da extinção, determinação das abundâncias químicas, seleção das regiões HII, e a seleção do melhor modelo que melhor ajusta os dados. Todos esses procedimentos são essenciais para o estudo de evolução química de galáxias.
+The `fit_abundance` package is a tool developed to calculate chemical abundances and fit radial chemical abundance gradients in spiral galaxies using spectroscopic data from HII regions (star formation regions). To perform these analyses, several steps are necessary, such as converting observed positions into physical galactocentric distances, correcting for extinction, determining chemical abundances, selecting HII regions, and choosing the model that best fits the data. All these procedures are essential for studying the chemical evolution of spiral galaxies.
 
-Na literatura, diversas metologias estão disponíveis para esses estudos. Neste sentido, o pacote `fit_abundance` tem implementado diversos calibradores de abundância, critérios de seleção de regiões HII e leis de extinção, o que permite ao usuário escolher diferentes metodologias para derivar as abundâncias químicas e os gradientes de abundância. Mais do que isso, uma particularidade deste pacote, é a seleção automática do melhor modelo do gradiente de abundância química, baseado unicamente no critério de informação do Akaike (AIC), sem a supervisão humana. Esta metologia para seleção do melhor modelo é particularmente útil, pois realizar ajustes de modelos lineares segmentados contínuos, com mudanças nos gradientes, são desafiadores. Sendo assim, o pacote fit_abundance combina diferentes metodologias e aplica um critério estatísitco rigoroso e eficiente para descrever os dados.
+In the literature, several methodologies are available for these studies. In this context, the `fit_abundance` package implements various abundance calibrators, HII region selection criteria, and extinction laws, allowing users to choose different methodologies to derive chemical abundances and their gradients. Moreover, a distinctive feature of this package is the automatic selection of the best chemical abundance gradient model based on the Akaike Information Criterion (AIC), without human supervision. This model selection methodology is particularly useful because fitting continuous segmented linear models with varying gradients is challenging. Therefore, the `fit_abundance` package combines different methodologies and applies a rigorous and efficient statistical criterion to describe the data.
 
 # Statement of need
 
-Gradientes de abunâncias químicas fornecem informações importantes sobre a evolução químicas das galáxias, mas suas análises dependem de uma diversa sequência de processamento e modelagem de dados. O pacote `fit_abundance` fornece uma implementação útil, reduzindo drasticamente a necessidade de desenvolver repetidamente códigos específicos para cada análise. Este pacote implementa um fluxo de trabalho inicialmente desenvolvido para a análise apresentada em [@Cardoso2025]. Ao integrar esses procedimentos em um único pacote Python, o fit_abundance oferece aos pesquisadores que atuam na área de astronomia extragaláctica uma ferramenta prática para a análise de gradientes de abundância química e a comparação de diferentes abordagens metodológicas. A escolha do melhor modelo, baseado no critério AIC, garante robustez no resultado final, o que permite uma maior confiabilidade no resultados obtidos.
+Chemical abundance gradients provide important information about the chemical evolution of spiral galaxies, but their analysis depends on a diverse sequence of data processing and modeling steps. The `fit_abundance` package provides a useful implementation, drastically reducing the need to repeatedly develop specific code for each analysis. This package implements a workflow initially developed for the analyses presented in `[@Cardoso2025]`. By integrating these procedures into a single Python package, `fit_abundance` offers researchers working in extragalactic astronomy a practical tool for analyzing chemical abundance gradients and comparing different methodological approaches. Choosing the best model based on the AIC criterion ensures robustness in the final results, allowing the complexity of the selected model to be based on purely statistical analyses.
 
 # State of the field
+The study of chemical evolution in spiral galaxies involves an open question in astronomy related to the oxygen abundance gradient. According to the most widely accepted chemical evolution model in the astronomical community, spiral galaxies should exhibit a single linear gradient, indicating that the inner region of the galactic disc formed earlier than the peripheral regions. However, recent observations show that some galaxies exhibit anomalies in their abundance gradients, where the linear segments fitting the data change direction, i.e, the distribution of the observed data deviates considerably from theoretical predictions. This is particularly intriguing from an observational point of view, as understanding what causes these anomalies allows for a better understanding of the chemical evolution of spiral galaxies and, consequently, contributes to our understanding of the universe.
 
-O estudo de evolução química de galáxias espirais possui uma questão em aberto relacionada com o gradiente de abundância de oxigênio. Segundo o modelo de evolução química mais aceito pela comunidade astronômica, as galáxias espirais deveriam apresentar um gradiente linear único, indicando que a região interna dos disco galáctico formou-se primeiro que as regiões periféricas. Contudo, observações recentes mostram que algumas galáxias apresentam anomalias nos seus gradientes de abundância, apresentando gradientes onde retas lineares que ajustam os dados mudam de direção, ou seja, a distribuição dos dados observado variam consideravelmente da previsão teórica. Isso é particularmente intrigante do ponto de vista observacional, pois compreender o que pode estar acarretando essas anomalias, permite maior uma compreensão da evolução química das galáxias e, consequentemente, contribui para a compreensão do universo.
-
-Sendo assim, o `fit_abundance` foca especificamente na ajuste automático desses gradientes radiais de abundâncias químicas. afim de garantir um resultado estatisticamente consistente. Na literatura, diferentes autores propuseram diferentes abordagens para selecionar uma região HII, bem como para calcular as abundâncias químicas. Sendo assim, afim de fornecer um pacote mais completo, o `fit_abundance` permite escolher, por exemplo, qual critério de seleção de regiões HII o usuário quer aplicar na análise, bem como permite escolher qual o método usar para calcular as abundâncias químicas.
+Therefore, `fit_abundance` focuses specifically on the automatic fitting of these radial chemical abundance gradients to ensure statistically consistent results. In the literature, different authors have proposed various approaches for selecting HII regions as well as calculating chemical abundances. To provide a more comprehensive package, `fit_abundance` allows users to choose, for example, which HII region selection criterion to apply in their analyses, as well as which method to use for calculating chemical abundances.
 
 # Software design
 
-O pacote `fit_abundance` é organizado em módulos, sendo que cada módulo realiza uma tarefa diferente. O módulo `distance.py` calcula as distâncias físicas das regiões HII. O módulo `abunance.py` calcula as abundâncias químicas. O módulo `criteria.py` seleciona as regiões HII. O módulo `models.py` ajusta os gradientes e escolhe o melhor modelo. O módulo `plot.py` é responsável por exibir o ajuste do gradiente radial, caso seja de interesse do usuário. Por fim, o módulo `fit_OH.py` compila todos esses módulos forncendo o resultado final para o usuário.
+The `fit_abundance` package is organized into modules, where each module performs a specific task. The module `distance.py` calculates the physical distances of the HII regions. The module `abundance.py` computes the chemical abundances. The module `criteria.py` selects the HII regions. The module `models.py` fits the gradients and selects the best model. The module `plot.py` is responsible for displaying the radial gradient fit, if desired by the user. Finally, the module `fit_OH.py` integrates all these modules, providing the final output to the user.
 
-Para que seja possível utilizar o `fit_abundance`, diversas informações devem ser fornecidas, dentre elas, por exemplo, a ascensão reta e a declinação da galáxia a ser estudada, bem como os fluxos das linhas de emissão necessárias para os cálculos das abundâncias. Um guia de usuário explicando cada um dos parâmetros é disponibilizado no repositório para auxiliar o usuário.
+To use the `fit_abundance`, several inputs must be provided, such as the right ascension and declination of the target galaxy, as well as the emission line fluxes required to calculate the abundances. A User Guide explaining each parameters is available in the repository to assist users. Since `fit_abundance` was designed to automate the analysis of a large number of galaxies, user have the option to save the tables and figures generated during the routines.
 
-Como o `fit_abundance` foi pensado para automatizar a análise de um grande número de galáxias, o usuário possui algumas opções de salvar tabelas e figuras que são geradas durante as rotinas. No entanto, caso o usuário decida visualizar os gráficos gerados após as análises em cada módulo, o usuário deve obter as figuras apresentadas na figura 1.
+# Examples
 
-![Gráfico BPT da galáxia IC 1151.\label{fig:BPT_IC1151}](BPT_IC1151.png)
+Data for two galaxies are available in the repository so users can understand how to use the code. For the galaxy IC 1151, when running the example script, users will obtain Figure \autoref{fig:fit_IC1151}, which shows the best fit model for the oxygen abundance gradient. The `fit_abundance` package fits three different models, such as a single linear profile without any break in the gradient; a profile with one break; and a profile with two breaks. It then selects the model that statistically best describes the data. For IC 1151, as shown in Figure \autoref{fig:fit_IC1151}, the model that best describes the data is the single linear profile.
+
+![Fit of the single linear profile of IC 1151. The red line represetn the best model fitted.\label{fig:fit_IC1151}](IC1151_PP04_O3N2_KA03.png)
+
+`fit_abundance` also includes a function that combines the statistical weights of all three fitted models. Since different fits can describe the same data, users can opt for a model that combines the statistical weight of each individual fit. In this case, the parameters of the final model are a weighted average of all three models. By selecting this option, users obtain Figure \autoref{fig:fit_averaged_IC1151}, which presents the combined fit of all models.
+
+![Combined linear fit of galaxy IC 1151. The orange curve represent the combined fit, showing the fit the better describe the datas.\label{fig:fit_averaged_IC1151}](IC1151_PP04_O3N2_KA03_averaged.png)
+
+Looking at Figures \autoref{fig:fit_IC1151} and \autoref{fig:fit_averaged_IC1151}, it becomes evident that the curve describing the data changes considerably. This comparison highlights how difficult it can be to characterize radial chemical abundance gradients. In Figure \autoref{fig:fit_IC1151}, the single linear profile is the most statistically supported model to describe the data. On the other hand, the remaining models still carry statistical weight and can also describe the data, although with less statistical support. Therefore, being able to compare these methodologies independently is an extremely useful tool in the context of chemical abundance gradients.
 
 # Research impact statement
 
-`fit_abundance` was developed from the computational methodology used to analyze oxygen
-abundance gradients in 147 spiral galaxies in Cardoso et al. (2025) [@Cardoso2025].
-The software was subsequently used to perform additional scientific analyses, providing a
-reusable implementation of the methodology for future studies of galaxy chemical abundance gradients.
-
-# Mathematics
-
-Single dollars ($) are required for inline mathematics e.g. $f(x) = e^{\pi/x}$
-
-Double dollars make self-standing equations:
-
-$$\Theta(x) = \left\{\begin{array}{l}
-0\textrm{ if } x < 0\cr
-1\textrm{ else}
-\end{array}\right.$$
-
-You can also use plain \LaTeX for equations
-\begin{equation}\label{eq:fourier}
-\hat f(\omega) = \int_{-\infty}^{\infty} f(x) e^{i\omega x} dx
-\end{equation}
-and refer to \autoref{eq:fourier} from text.
-
-# Citations
-
-Citations to entries in paper.bib should be in
-[rMarkdown](http://rmarkdown.rstudio.com/authoring_bibliographies_and_citations.html)
-format.
-
-If you want to cite a software repository URL (e.g. something on GitHub without a preferred
-citation) then you can do it with the example BibTeX entry below for @fidgit.
-
-For a quick reference, the following citation commands can be used:
-- `@author:2001`  ->  "Author et al. (2001)"
-- `[@author:2001]` -> "(Author et al., 2001)"
-- `[@author1:2001; @author2:2001]` -> "(Author1 et al., 2001; Author2 et al., 2002)"
-
-# Figures
-
-Figures can be included like this:
-![Caption for example figure.\label{fig:example}](figure.png)
-and referenced from text using \autoref{fig:example}.
-
-Figure sizes can be customized by adding an optional second parameter:
-![Caption for example figure.](figure.png){ width=20% }
+The fit_abundance package was developed based on the methodology used to analyze oxygen abundance gradients in 147 spiral galaxies in `[@Cardoso2025]`. In `[@Cardoso2025]`, the entire procedure described here was performed individually for each galaxy. Given the large volume of data that new telescopes obtain each year, automated tools and statistical applications are becoming increasingly important for the entire scientific community.
 
 # AI usage disclosure
 
-No generative AI tools were used in the development of this software, the writing
-of this manuscript, or the preparation of supporting materials.
+No AI tools were used to write the source code. ChatGPT-4 was used to identify inconsistencies in the code and to correct grammatical errors in this paper and the User Guide. ChatGPT-4 was also used to assist in creating the test files that verify the code's functionality.
 
 # Acknowledgements
 
-We acknowledge contributions from Brigitta Sipocz, Syrtis Major, and Semyeong
-Oh, and support from Kathryn Johnston during the genesis of this project.
+A. F. S. C. acknowledges financial support from FAPES (grants No. 014/2023).
 
 # References
-
-```
